@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Jornada Sem Fumar</title>
+<meta name="description" content="Acompanhe sua jornada para parar de fumar: marcos, benefícios de saúde, economia e check-ins diários.">
+
+<!-- ===================================================================
+     IMPORTANTE: troque SEU-DOMINIO.com abaixo pela URL final do site
+     depois do deploy (ex: minha-jornada.vercel.app ou seu domínio
+     próprio). As tags de Open Graph (usadas pelo WhatsApp, Facebook,
+     etc.) exigem URLs ABSOLUTAS — um caminho relativo não funciona
+     para pré-visualização de link compartilhado. Ver README.md.
+=================================================================== -->
+
+<!-- Favicon (aba do navegador) -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+
+<!-- ===================================================================
+     CONFIGURAÇÃO PWA (Progressive Web App)
+     -------------------------------------------------------------
+     Estas tags fazem o navegador reconhecer o app como instalável e
+     controlam como ele aparece quando instalado (ícone, cor da barra
+     de status, nome na tela inicial). Ver manifest.json e sw.js, que
+     precisam estar na MESMA PASTA que este arquivo index.html.
+=================================================================== -->
+
+<!-- Manifest: nome, ícones, cor de tema, modo de exibição (Android e navegadores em geral) -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Cor da barra de endereço/status no Android/Chrome -->
+<meta name="theme-color" content="#1b6b3a">
+
+<!-- iOS/Safari: o Safari não lê o manifest.json para tudo, então essas
+     tags específicas da Apple são necessárias para permitir "Adicionar
+     à Tela de Início" com aparência correta de app instalado. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sem Fumar">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+<!-- Ícone padrão adicional (navegadores desktop / aba do navegador) -->
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+
+<!-- ===================================================================
+     METADADOS DE COMPARTILHAMENTO (Open Graph) — usados pelo WhatsApp,
+     Facebook, Telegram, LinkedIn etc. para montar o preview do link.
+=================================================================== -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Minha Jornada Sem Fumar">
+<meta property="og:description" content="Acompanhe marcos, benefícios de saúde, economia e check-ins diários da sua jornada para parar de fumar.">
+<meta property="og:image" content="https://SEU-DOMINIO.com/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://SEU-DOMINIO.com/">
+<meta property="og:locale" content="pt_BR">
+
+<!-- Twitter/X (algumas apps de mensagem também leem essas tags como alternativa) -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minha Jornada Sem Fumar">
+<meta name="twitter:description" content="Acompanhe marcos, benefícios de saúde, economia e check-ins diários da sua jornada para parar de fumar.">
+<meta name="twitter:image" content="https://SEU-DOMINIO.com/icons/og-image.png">
+
+<!-- ===================================================================
+     OTIMIZAÇÃO DE CARREGAMENTO
+     -------------------------------------------------------------
+     - CSS carregado normalmente no <head> (bloqueia render, mas é um
+       arquivo único pequeno — evita "flash" de conteúdo sem estilo).
+     - JS carregado com "defer": baixa em paralelo ao HTML sem
+       bloquear o parser, e só executa depois que o DOM terminou de
+       ser processado — mais rápido para o usuário ver a tela.
+=================================================================== -->
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app" id="app">Carregando...</div>
+
+<script src="/js/app.js" defer></script>
+</body>
+</html>

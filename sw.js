@@ -19,20 +19,20 @@ const CACHE_NAME = 'jornada-sem-fumar-v2';
 
 // Caminhos absolutos (a partir da raiz do site). Precisam bater com a
 // estrutura de pastas real do projeto em produção — ver README.md.
+const CACHE_NAME = 'jornada-sem-fumar-v3';
+
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
-  '/css/style.css',
-  '/js/app.js',
+  '/style.css',
+  '/app.js',
   '/manifest.json',
   '/favicon.ico',
-  '/icons/favicon-16x16.png',
-  '/icons/favicon-32x32.png',
+  '/og-image.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/icons/og-image.png'
+  '/icons/apple-touch-icon.png'
 ];
 
 // ---- Instalação: baixa e guarda em cache os arquivos essenciais do app ----

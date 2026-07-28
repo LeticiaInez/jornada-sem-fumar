@@ -11,18 +11,34 @@
 //
 // IMPORTANTE: sempre que os arquivos do app forem atualizados (nova
 // versão do index.html, style.css, app.js etc.), aumente o número em
-// CACHE_NAME abaixo (ex: 'v2' -> 'v3'). Isso faz o service worker
+// CACHE_NAME abaixo (ex: 'v4' -> 'v5'). Isso faz o service worker
 // descartar o cache antigo e buscar as versões novas dos arquivos.
+//
+// v5: corrigida a lista de arquivos cacheados para bater com a
+// estrutura real de produção:
+//   - removidas as referências a /icons/favicon-16x16.png e
+//     /icons/favicon-32x32.png, que não existem no projeto — um único
+//     arquivo ausente faz caches.addAll() falhar por inteiro na
+//     instalação, o que quebrava o cache/offline do app inteiro;
+//   - corrigido o caminho de /icons/og-image.png para /og-image.png
+//     (o arquivo está na raiz do site, não dentro de /icons).
+// O snippet do PostHog em si vem de um domínio externo (posthog.com) e
+// não é cacheado por este service worker (a lógica de fetch abaixo já
+// ignora requisições de outras origens); analytics.js é o único
+// arquivo local dessa camada e por isso entra na lista de cache como
+// qualquer outro asset local.
 // ===================================================================
+
+const CACHE_NAME = 'jornada-sem-fumar-v5';
+
 // Caminhos absolutos (a partir da raiz do site). Precisam bater com a
 // estrutura de pastas real do projeto em produção — ver README.md.
-const CACHE_NAME = 'jornada-sem-fumar-v3';
-
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
+  '/analytics.js',
   '/manifest.json',
   '/favicon.ico',
   '/og-image.png',

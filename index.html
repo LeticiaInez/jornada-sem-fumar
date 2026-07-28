@@ -7,16 +7,15 @@
 <meta name="description" content="Acompanhe sua jornada para parar de fumar: marcos, benefícios de saúde, economia e check-ins diários.">
 
 <!-- ===================================================================
-     IMPORTANTE: troque SEU-DOMINIO.com abaixo pela URL final do site
-     depois do deploy (ex: minha-jornada.vercel.app ou seu domínio
-     próprio). As tags de Open Graph (usadas pelo WhatsApp, Facebook,
-     etc.) exigem URLs ABSOLUTAS — um caminho relativo não funciona
-     para pré-visualização de link compartilhado. Ver README.md.
+     IMPORTANTE: URL final do site já preenchida abaixo
+     (https://jornada-sem-fumar.vercel.app). Se o domínio mudar no
+     futuro, atualize as tags de Open Graph/Twitter (usadas pelo
+     WhatsApp, Facebook etc.), que exigem URLs ABSOLUTAS — um caminho
+     relativo não funciona para pré-visualização de link compartilhado.
 =================================================================== -->
 
 <!-- Favicon (aba do navegador) -->
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.ico">
 
 <!-- ===================================================================
      CONFIGURAÇÃO PWA (Progressive Web App)
@@ -32,6 +31,10 @@
 
 <!-- Cor da barra de endereço/status no Android/Chrome -->
 <meta name="theme-color" content="#1b6b3a">
+
+<!-- Android/Chrome moderno: equivalente não-Apple da tag abaixo, para
+     navegadores que já reconhecem esse padrão mais novo além do manifest. -->
+<meta name="mobile-web-app-capable" content="yes">
 
 <!-- iOS/Safari: o Safari não lê o manifest.json para tudo, então essas
      tags específicas da Apple são necessárias para permitir "Adicionar
@@ -51,17 +54,17 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Minha Jornada Sem Fumar">
 <meta property="og:description" content="Acompanhe marcos, benefícios de saúde, economia e check-ins diários da sua jornada para parar de fumar.">
-<meta property="og:image" content="https://SEU-DOMINIO.com/icons/og-image.png">
+<meta property="og:image" content="https://jornada-sem-fumar.vercel.app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://SEU-DOMINIO.com/">
+<meta property="og:url" content="https://jornada-sem-fumar.vercel.app/">
 <meta property="og:locale" content="pt_BR">
 
 <!-- Twitter/X (algumas apps de mensagem também leem essas tags como alternativa) -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Minha Jornada Sem Fumar">
 <meta name="twitter:description" content="Acompanhe marcos, benefícios de saúde, economia e check-ins diários da sua jornada para parar de fumar.">
-<meta name="twitter:image" content="https://SEU-DOMINIO.com/icons/og-image.png">
+<meta name="twitter:image" content="https://jornada-sem-fumar.vercel.app/og-image.png">
 
 <!-- ===================================================================
      OTIMIZAÇÃO DE CARREGAMENTO
@@ -73,10 +76,44 @@
        ser processado — mais rápido para o usuário ver a tela.
 =================================================================== -->
 <link rel="stylesheet" href="/style.css">
+
+<!-- ===================================================================
+     ANALYTICS (PostHog)
+     -------------------------------------------------------------
+     Snippet oficial do PostHog, responsável por baixar a biblioteca
+     real (array.js) de forma assíncrona e expor o objeto global
+     `window.posthog`. Mantido como fornecido pela PostHog, apenas
+     envolvido em try/catch para garantir que uma falha aqui (rede
+     bloqueada, ad-blocker, CDN fora do ar) nunca impeça o restante da
+     página de carregar. O app NUNCA chama window.posthog diretamente
+     — todo acesso passa pela camada Analytics (ver analytics.js),
+     que já lida com o cenário de o PostHog não estar disponível.
+=================================================================== -->
+<script>
+  try {
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="Ji Yi init fn mn Hr pn bn cn capture calculateEventProperties Sn register register_once register_for_session unregister unregister_for_session In getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Mn identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty Cn xn createPersonProfile setInternalOrTestUser Tn hn Pn opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing debug Ur wt getPageViewId captureTraceFeedback captureTraceMetric an".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_mndhjX6ZNZqRAk5d9EzGTfVThxAj8AjtQRiPcwnH8Nzh', {
+        api_host: 'https://us.i.posthog.com',
+        defaults: '2026-05-30',
+        person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+    })
+  } catch (e) {
+    // Se o snippet falhar por qualquer motivo, window.posthog pode ficar
+    // indefinido ou incompleto. A camada Analytics (analytics.js) já
+    // trata esse caso em todos os métodos, então o app continua funcionando
+    // normalmente sem analytics.
+    console.error('[Analytics] Falha ao inicializar o PostHog:', e);
+  }
+</script>
 </head>
 <body>
 <div class="app" id="app">Carregando...</div>
 
-<script src="/app.js"></script>
+<!-- A camada Analytics precisa carregar ANTES de app.js, para que
+     window.Analytics já exista caso o app venha a chamá-la no futuro.
+     Ambos usam "defer", então a ordem de execução respeita a ordem
+     dos <script> no documento. -->
+<script src="/analytics.js" defer></script>
+<script src="/app.js" defer></script>
 </body>
 </html>

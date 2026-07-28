@@ -14,9 +14,6 @@
 // CACHE_NAME abaixo (ex: 'v2' -> 'v3'). Isso faz o service worker
 // descartar o cache antigo e buscar as versões novas dos arquivos.
 // ===================================================================
-
-const CACHE_NAME = 'jornada-sem-fumar-v2';
-
 // Caminhos absolutos (a partir da raiz do site). Precisam bater com a
 // estrutura de pastas real do projeto em produção — ver README.md.
 const CACHE_NAME = 'jornada-sem-fumar-v3';

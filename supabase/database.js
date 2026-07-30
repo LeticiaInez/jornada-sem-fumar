@@ -227,12 +227,41 @@ async function saveJourney({
 
   return data;
 }
+  /**
+ * Busca todos os check-ins do usuário.
+ */
+async function getCheckins(userId) {
+  validateUserId(userId);
+
+  const { data, error } = await client
+    .from("checkins")
+    .select(`
+      id,
+      user_id,
+      date,
+      time,
+      mood,
+      note,
+      created_at,
+      updated_at
+    `)
+    .eq("user_id", userId)
+    .order("date", { ascending: true })
+    .order("time", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  return data || [];
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
     updateProfile,
     getJourney,
-    saveJourney
+    saveJourney,
+    getCheckins
   };
 
   console.info("Banco de dados Supabase inicializado.");

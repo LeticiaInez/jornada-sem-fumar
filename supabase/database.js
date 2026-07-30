@@ -139,11 +139,34 @@
 
     return normalized;
   }
+  async function getJourney(userId) {
+  validateUserId(userId);
 
+  const { data, error } = await client
+    .from("journeys")
+    .select(`
+      id,
+      user_id,
+      quit_date,
+      weekly_spend,
+      cigs_per_day,
+      created_at,
+      updated_at
+    `)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
-    updateProfile
+    updateProfile,
+    getJourney
   };
 
   console.info("Banco de dados Supabase inicializado.");

@@ -1,0 +1,150 @@
+/**
+ * ============================================================
+ * Minha Jornada Sem Fumar
+ * Supabase Database
+ * ============================================================
+ *
+ * Responsabilidade inicial:
+ * - Buscar perfil por ID
+ * - Criar perfil
+ * - Atualizar perfil
+ *
+ * Futuramente este arquivo também cuidará de:
+ * - journeys
+ * - checkins
+ * - smoked_days
+ *
+ * O app.js não deve usar client.from(...) diretamente.
+ */
+
+(function () {
+  if (!window.AppSupabase?.client) {
+    console.error(
+      "Cliente Supabase não inicializado. Carregue client.js antes de database.js."
+    );
+    return;
+  }
+
+  const client = window.AppSupabase.client;
+
+  /**
+   * Busca um perfil pelo UUID do usuário autenticado.
+   *
+   * Retorna:
+   * - objeto do perfil, quando encontrado;
+   * - null, quando ainda não existe.
+   */
+  async function getProfile(userId) {
+    validateUserId(userId);
+
+    const { data, error } = await client
+      .from("profiles")
+      .select("id, name, username, created_at, updated_at")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
+
+  /**
+   * Cria um perfil.
+   *
+   * Normalmente o trigger do banco já cria o perfil após o cadastro.
+   * Esta função serve como proteção caso o perfil não exista.
+   */
+  async function createProfile({ id, name, username }) {
+    validateUserId(id);
+
+    const profile = {
+      id,
+      name: normalizeName(name),
+      username: normalizeUsername(username)
+    };
+
+    const { data, error } = await client
+      .from("profiles")
+      .insert(profile)
+      .select("id, name, username, created_at, updated_at")
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
+
+  /**
+   * Atualiza nome e/ou username do perfil.
+   */
+  async function updateProfile(userId, changes) {
+    validateUserId(userId);
+
+    const updateData = {};
+
+    if (Object.prototype.hasOwnProperty.call(changes, "name")) {
+      updateData.name = normalizeName(changes.name);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(changes, "username")) {
+      updateData.username = normalizeUsername(changes.username);
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      throw new Error("Informe pelo menos um campo para atualizar.");
+    }
+
+    const { data, error } = await client
+      .from("profiles")
+      .update(updateData)
+      .eq("id", userId)
+      .select("id, name, username, created_at, updated_at")
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
+
+  function validateUserId(userId) {
+    if (typeof userId !== "string" || !userId.trim()) {
+      throw new Error("ID do usuário inválido.");
+    }
+  }
+
+  function normalizeName(name) {
+    const normalized = String(name ?? "").trim();
+
+    if (!normalized) {
+      throw new Error("Informe o nome.");
+    }
+
+    return normalized;
+  }
+
+  function normalizeUsername(username) {
+    const normalized = String(username ?? "")
+      .trim()
+      .toLowerCase();
+
+    if (!normalized) {
+      throw new Error("Informe o username.");
+    }
+
+    return normalized;
+  }
+
+  window.AppSupabase.database = {
+    getProfile,
+    createProfile,
+    updateProfile
+  };
+
+  console.info("Banco de dados Supabase inicializado.");
+})();

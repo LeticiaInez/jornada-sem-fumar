@@ -331,13 +331,35 @@ async function loadState() {
   render();
 }
 
+/**
+ * Salva no Supabase todos os dados da jornada do usuário atual.
+ */
 async function saveState() {
-  if (!currentProfile) return;
+  if (!currentProfile || !currentProfile.id || !state) {
+    return;
+  }
+
   try {
-    // Alteração: window.storage.set(`journey:${id}`, ..., false) -> storageSet(`journey:${id}`, ...)
-    storageSet(`journey:${currentProfile.id}`, JSON.stringify(state));
-  } catch (e) {
-    console.error('Erro ao salvar', e);
+    const userId = currentProfile.id;
+
+    await AppSupabase.database.saveJourney({
+      userId,
+      quitDate: state.quitDate,
+      weeklySpend: state.weeklySpend,
+      cigsPerDay: state.cigsPerDay
+    });
+
+    await AppSupabase.database.replaceCheckins(
+      userId,
+      state.checkins || []
+    );
+
+    await AppSupabase.database.replaceSmokedDays(
+      userId,
+      state.smokedDays || []
+    );
+  } catch (error) {
+    console.error("Erro ao salvar dados no Supabase:", error);
   }
 }
 

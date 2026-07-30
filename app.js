@@ -447,24 +447,63 @@ function renderLogin() {
 
 function renderEntrarForm() {
   const blocked = !cryptoAvailable;
+
   return `
     <div class="header">
       <h1>🌱 Minha Jornada Sem Fumar</h1>
       <p>Entre na sua conta para acessar sua jornada</p>
     </div>
+
     ${renderHttpsBanner()}
+
     <div class="card setup-card">
       <div class="row-actions" style="margin-bottom:18px;">
-        <button class="btn-primary" style="flex:1" onclick="switchAuthMode('entrar')">Entrar</button>
-        <button class="btn-secondary" style="flex:1" onclick="switchAuthMode('criar')">Criar conta</button>
+        <button
+          class="btn-primary"
+          style="flex:1"
+          onclick="switchAuthMode('entrar')"
+        >
+          Entrar
+        </button>
+
+        <button
+          class="btn-secondary"
+          style="flex:1"
+          onclick="switchAuthMode('criar')"
+        >
+          Criar conta
+        </button>
       </div>
+
       <label>Login</label>
-      <input type="text" id="login-username" placeholder="Ex: leticia123" ${blocked ? 'disabled' : ''}>
+      <input
+        type="text"
+        id="login-username"
+        placeholder="Ex: leticia123"
+        autocomplete="username"
+        ${blocked ? 'disabled' : ''}
+      >
+
       <label>Senha</label>
-      <input type="password" id="login-password" placeholder="Sua senha" ${blocked ? 'disabled' : ''}>
-      <button class="btn-primary" onclick="handleLoginSubmit()" ${blocked ? 'disabled' : ''}>Entrar</button>
+      <input
+        type="password"
+        id="login-password"
+        placeholder="Sua senha"
+        autocomplete="current-password"
+        ${blocked ? 'disabled' : ''}
+      >
+
+      <button
+        class="btn-primary"
+        onclick="handleLoginSubmit()"
+        ${blocked ? 'disabled' : ''}
+      >
+        Entrar
+      </button>
     </div>
   `;
+}
+
 function renderCreateAccountForm() {
   const blocked = !cryptoAvailable;
 
@@ -550,31 +589,6 @@ function renderCreateAccountForm() {
     </div>
   `;
 }
-  const blocked = !cryptoAvailable;
-  return `
-    <div class="header">
-      <h1>🌱 Minha Jornada Sem Fumar</h1>
-      <p>Crie sua conta para começar sua jornada</p>
-    </div>
-    ${renderHttpsBanner()}
-    <div class="card setup-card">
-      <div class="row-actions" style="margin-bottom:18px;">
-        <button class="btn-secondary" style="flex:1" onclick="switchAuthMode('entrar')">Entrar</button>
-        <button class="btn-primary" style="flex:1" onclick="switchAuthMode('criar')">Criar conta</button>
-      </div>
-      <label>Seu nome</label>
-      <input type="text" id="create-name" placeholder="Ex: Letícia" ${blocked ? 'disabled' : ''}>
-      <label>Criar um login</label>
-      <input type="text" id="create-username" placeholder="Ex: leticia123" ${blocked ? 'disabled' : ''}>
-      <label>Criar uma senha</label>
-      <input type="password" id="create-password" placeholder="Mínimo 4 caracteres" ${blocked ? 'disabled' : ''}>
-      <label>Confirmar senha</label>
-      <input type="password" id="create-password2" placeholder="Repita a senha" ${blocked ? 'disabled' : ''}>
-      <button class="btn-primary" onclick="handleCreateAccount()" ${blocked ? 'disabled' : ''}>Criar conta</button>
-    </div>
-  `;
-}
-
 function renderSetup() {
   return `
     <div class="header">

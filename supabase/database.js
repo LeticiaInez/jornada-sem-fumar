@@ -255,13 +255,92 @@ async function getCheckins(userId) {
 
   return data || [];
 }
+  /**
+ * Substitui todos os check-ins do usuário pela lista recebida.
+ *
+ * Nesta primeira versão, apagamos os registros atuais e inserimos
+ * novamente o estado completo vindo do aplicativo.
+ */
+async function replaceCheckins(userId, checkins) {
+  validateUserId(userId);
+
+  if (!Array.isArray(checkins)) {
+    throw new Error("A lista de check-ins é inválida.");
+  }
+
+  const normalizedCheckins = checkins.map((item, index) => {
+    if (!item || typeof item !== "object") {
+      throw new Error(`Check-in ${index + 1} inválido.`);
+    }
+
+    const mood = String(item.mood || "").trim();
+
+    const allowedMoods = [
+      "otimo",
+      "bem",
+      "neutro",
+      "dificil",
+      "vontade"
+    ];
+
+    if (!allowedMoods.includes(mood)) {
+      throw new Error(`Humor inválido no check-in ${index + 1}.`);
+    }
+
+    if (!item.date) {
+      throw new Error(`Data inválida no check-in ${index + 1}.`);
+    }
+
+    return {
+      user_id: userId,
+      date: item.date,
+      time: item.time || new Date().toISOString(),
+      mood,
+      note: item.note ? String(item.note).trim() : null
+    };
+  });
+
+  const { error: deleteError } = await client
+    .from("checkins")
+    .delete()
+    .eq("user_id", userId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
+
+  if (normalizedCheckins.length === 0) {
+    return [];
+  }
+
+  const { data, error: insertError } = await client
+    .from("checkins")
+    .insert(normalizedCheckins)
+    .select(`
+      id,
+      user_id,
+      date,
+      time,
+      mood,
+      note,
+      created_at,
+      updated_at
+    `);
+
+  if (insertError) {
+    throw insertError;
+  }
+
+  return data || [];
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
     updateProfile,
     getJourney,
     saveJourney,
-    getCheckins
+    getCheckins,
+    replaceCheckins
   };
 
   console.info("Banco de dados Supabase inicializado.");

@@ -283,14 +283,51 @@ async function init() {
   }
 }
 
+/**
+ * Carrega do Supabase todos os dados da jornada do usuário atual.
+ */
 async function loadState() {
+  if (!currentProfile || !currentProfile.id) {
+    state = null;
+    render();
+    return;
+  }
+
   try {
-    // Alteração: window.storage.get(`journey:${id}`, false) -> storageGet(`journey:${id}`)
-    const raw = storageGet(`journey:${currentProfile.id}`);
-    state = raw ? JSON.parse(raw) : null;
-  } catch (e) {
+    const userId = currentProfile.id;
+
+    const [journey, checkins, smokedDays] = await Promise.all([
+      AppSupabase.database.getJourney(userId),
+      AppSupabase.database.getCheckins(userId),
+      AppSupabase.database.getSmokedDays(userId)
+    ]);
+
+    if (!journey) {
+      state = null;
+    } else {
+      state = {
+        quitDate: journey.quit_date,
+        weeklySpend: Number(journey.weekly_spend) || 0,
+        cigsPerDay: Number(journey.cigs_per_day) || 0,
+
+        checkins: (checkins || []).map(item => ({
+          date: item.date,
+          time: item.time,
+          mood: item.mood,
+          note: item.note || ""
+        })),
+
+        smokedDays: (smokedDays || []).map(item => ({
+          date: item.date,
+          note: item.note || ""
+        }))
+      };
+    }
+  } catch (error) {
+    console.error("Erro ao carregar dados do Supabase:", error);
     state = null;
   }
+
   render();
 }
 

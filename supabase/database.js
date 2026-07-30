@@ -358,6 +358,64 @@ async function getSmokedDays(userId) {
 
   return data || [];
 }
+  /**
+ * Substitui todos os registros de dias fumados do usuário
+ * pela lista recebida.
+ */
+async function replaceSmokedDays(userId, smokedDays) {
+  validateUserId(userId);
+
+  if (!Array.isArray(smokedDays)) {
+    throw new Error("A lista de dias fumados é inválida.");
+  }
+
+  const normalizedSmokedDays = smokedDays.map((item, index) => {
+    if (!item || typeof item !== "object") {
+      throw new Error(`Registro ${index + 1} inválido.`);
+    }
+
+    if (!item.date) {
+      throw new Error(`Data inválida no registro ${index + 1}.`);
+    }
+
+    return {
+      user_id: userId,
+      date: item.date,
+      note: item.note ? String(item.note).trim() : null
+    };
+  });
+
+  const { error: deleteError } = await client
+    .from("smoked_days")
+    .delete()
+    .eq("user_id", userId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
+
+  if (normalizedSmokedDays.length === 0) {
+    return [];
+  }
+
+  const { data, error: insertError } = await client
+    .from("smoked_days")
+    .insert(normalizedSmokedDays)
+    .select(`
+      id,
+      user_id,
+      date,
+      note,
+      created_at,
+      updated_at
+    `);
+
+  if (insertError) {
+    throw insertError;
+  }
+
+  return data || [];
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
@@ -366,7 +424,8 @@ async function getSmokedDays(userId) {
     saveJourney,
     getCheckins,
     replaceCheckins,
-    getSmokedDays
+    getSmokedDays,
+    replaceSmokedDays
   };
 
   console.info("Banco de dados Supabase inicializado.");

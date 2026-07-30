@@ -329,34 +329,114 @@ function switchAuthMode(mode) {
 }
 
 async function handleCreateAccount() {
-  // Defesa extra: caso este handler seja chamado mesmo com o botão
-  // desabilitado (ex: reprocessamento de evento antigo), não deixamos
-  // a criação de conta prosseguir sem crypto.subtle.
-  if (!checkCryptoAvailability()) { render(); return; }
-  const name = document.getElementById('create-name').value.trim();
-  const usernameRaw = document.getElementById('create-username').value.trim();
-  const pw = document.getElementById('create-password').value;
-  const pw2 = document.getElementById('create-password2').value;
-  if (!name) { alert('Digite seu nome.'); return; }
-  if (!usernameRaw) { alert('Escolha um login.'); return; }
-  if (pw.length < 4) { alert('A senha deve ter pelo menos 4 caracteres.'); return; }
-  if (pw !== pw2) { alert('As senhas não coincidem.'); return; }
+  const name = document
+    .getElementById('create-name')
+    .value
+    .trim();
 
-  const username = slugify(usernameRaw);
-  const accounts = await getAccounts();
-  if (accounts.some(a => a.username === username)) {
-    alert('Esse login já existe. Escolha outro.');
+  const usernameRaw = document
+    .getElementById('create-username')
+    .value
+    .trim();
+
+  const email = document
+    .getElementById('create-email')
+    .value
+    .trim();
+
+  const password = document
+    .getElementById('create-password')
+    .value;
+
+  const passwordConfirmation = document
+    .getElementById('create-password2')
+    .value;
+
+  if (!name) {
+    alert('Digite seu nome.');
     return;
   }
-  const passwordHash = await hashPassword(pw);
-  const account = { id: username, name, username, passwordHash };
-  accounts.push(account);
-  await saveAccounts(accounts);
 
-  currentProfile = { id: account.id, name: account.name, username: account.username };
-  // Alteração: window.storage.set('current-profile', ..., false) -> storageSet('current-profile', ...)
-  try { storageSet('current-profile', JSON.stringify(currentProfile)); } catch (e) {}
-  await loadState();
+  if (!usernameRaw) {
+    alert('Escolha um nome de usuário.');
+    return;
+  }
+
+  if (!email) {
+    alert('Digite seu e-mail.');
+    return;
+  }
+
+  if (password.length < 6) {
+    alert('A senha deve ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  if (password !== passwordConfirmation) {
+    alert('As senhas não coincidem.');
+    return;
+  }
+
+  const username = slugify(usernameRaw);
+
+  try {
+    const result = await AppSupabase.auth.register({
+      name,
+      username,
+      email,
+      password
+    });
+
+    const user = result?.user;
+    const session = result?.session;
+
+    if (!user) {
+      throw new Error('O Supabase não retornou o usuário criado.');
+    }
+
+    // Quando a confirmação de e-mail está ativada,
+    // o usuário é criado, mas ainda não recebe uma sessão.
+    if (!session) {
+      alert(
+        'Conta criada com sucesso! Verifique seu e-mail para confirmar o cadastro e depois faça login.'
+      );
+
+      authMode = 'entrar';
+      render();
+      return;
+    }
+
+    // Caso a confirmação de e-mail esteja desativada,
+    // o usuário já entra automaticamente.
+    currentProfile = {
+      id: user.id,
+      name,
+      username,
+      email
+    };
+
+    storageSet(
+      'current-profile',
+      JSON.stringify(currentProfile)
+    );
+
+    await loadState();
+  } catch (error) {
+    console.error('Erro ao criar conta no Supabase:', error);
+
+    let message =
+      error?.message ||
+      'Não foi possível criar sua conta. Tente novamente.';
+
+    if (
+      message.toLowerCase().includes('already registered') ||
+      message.toLowerCase().includes('already been registered')
+    ) {
+      message = 'Este e-mail já está cadastrado.';
+    }
+
+    alert(message);
+  }
 }
 
 async function handleLoginSubmit() {

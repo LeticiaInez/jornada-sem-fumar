@@ -440,23 +440,77 @@ async function handleCreateAccount() {
 }
 
 async function handleLoginSubmit() {
-  // Mesma defesa extra do handleCreateAccount().
-  if (!checkCryptoAvailability()) { render(); return; }
-  const usernameRaw = document.getElementById('login-username').value.trim();
-  const pw = document.getElementById('login-password').value;
-  if (!usernameRaw || !pw) { alert('Preencha login e senha.'); return; }
+  const email = document
+    .getElementById('login-email')
+    .value
+    .trim();
 
-  const username = slugify(usernameRaw);
-  const accounts = await getAccounts();
-  const account = accounts.find(a => a.username === username);
-  if (!account) { alert('Login não encontrado. Crie uma conta primeiro.'); return; }
-  const hash = await hashPassword(pw);
-  if (hash !== account.passwordHash) { alert('Senha incorreta.'); return; }
+  const password = document
+    .getElementById('login-password')
+    .value;
 
-  currentProfile = { id: account.id, name: account.name, username: account.username };
-  // Alteração: window.storage.set('current-profile', ..., false) -> storageSet('current-profile', ...)
-  try { storageSet('current-profile', JSON.stringify(currentProfile)); } catch (e) {}
-  await loadState();
+  if (!email || !password) {
+    alert('Preencha o e-mail e a senha.');
+    return;
+  }
+
+  try {
+    const result = await AppSupabase.auth.signIn(
+      email,
+      password
+    );
+
+    const user = result?.user;
+    const session = result?.session;
+
+    if (!user || !session) {
+      throw new Error(
+        'Não foi possível iniciar a sessão.'
+      );
+    }
+
+    const metadata = user.user_metadata || {};
+
+    currentProfile = {
+      id: user.id,
+      name: metadata.name || email.split('@')[0],
+      username: metadata.username || email.split('@')[0],
+      email: user.email
+    };
+
+    storageSet(
+      'current-profile',
+      JSON.stringify(currentProfile)
+    );
+
+    await loadState();
+  } catch (error) {
+    console.error(
+      'Erro ao entrar com Supabase:',
+      error
+    );
+
+    let message =
+      error?.message ||
+      'Não foi possível entrar. Confira seus dados.';
+
+    const normalizedMessage = message.toLowerCase();
+
+    if (
+      normalizedMessage.includes('invalid login credentials')
+    ) {
+      message = 'E-mail ou senha incorretos.';
+    }
+
+    if (
+      normalizedMessage.includes('email not confirmed')
+    ) {
+      message =
+        'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e a pasta de spam.';
+    }
+
+    alert(message);
+  }
 }
 
 async function handleLogout() {
@@ -555,12 +609,12 @@ function renderEntrarForm() {
         </button>
       </div>
 
-      <label>Login</label>
-      <input
-        type="text"
-        id="login-username"
-        placeholder="Ex: leticia123"
-        autocomplete="username"
+      <label>E-mail</label>
+        <input
+          type="email"
+          id="login-email"
+          placeholder="Ex: leticia@email.com"
+          autocomplete="email"
         ${blocked ? 'disabled' : ''}
       >
 

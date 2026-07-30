@@ -162,11 +162,77 @@
 
   return data;
 }
+  /**
+ * Cria ou atualiza a jornada do usuário.
+ *
+ * Como user_id é único na tabela journeys, o upsert:
+ * - cria a jornada quando ela ainda não existe;
+ * - atualiza a jornada quando ela já existe.
+ */
+async function saveJourney({
+  userId,
+  quitDate,
+  weeklySpend,
+  cigsPerDay = 0
+}) {
+  validateUserId(userId);
+
+  if (!quitDate) {
+    throw new Error("Informe a data em que parou de fumar.");
+  }
+
+  const normalizedWeeklySpend = Number(weeklySpend);
+  const normalizedCigsPerDay = Number(cigsPerDay);
+
+  if (
+    !Number.isFinite(normalizedWeeklySpend) ||
+    normalizedWeeklySpend < 0
+  ) {
+    throw new Error("Informe um gasto semanal válido.");
+  }
+
+  if (
+    !Number.isInteger(normalizedCigsPerDay) ||
+    normalizedCigsPerDay < 0
+  ) {
+    throw new Error("Informe uma quantidade válida de cigarros por dia.");
+  }
+
+  const journey = {
+    user_id: userId,
+    quit_date: quitDate,
+    weekly_spend: normalizedWeeklySpend,
+    cigs_per_day: normalizedCigsPerDay
+  };
+
+  const { data, error } = await client
+    .from("journeys")
+    .upsert(journey, {
+      onConflict: "user_id"
+    })
+    .select(`
+      id,
+      user_id,
+      quit_date,
+      weekly_spend,
+      cigs_per_day,
+      created_at,
+      updated_at
+    `)
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
     updateProfile,
-    getJourney
+    getJourney,
+    saveJourney
   };
 
   console.info("Banco de dados Supabase inicializado.");

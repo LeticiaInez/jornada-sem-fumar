@@ -333,6 +333,31 @@ async function replaceCheckins(userId, checkins) {
 
   return data || [];
 }
+  /**
+ * Busca todos os dias em que o usuário registrou que fumou.
+ */
+async function getSmokedDays(userId) {
+  validateUserId(userId);
+
+  const { data, error } = await client
+    .from("smoked_days")
+    .select(`
+      id,
+      user_id,
+      date,
+      note,
+      created_at,
+      updated_at
+    `)
+    .eq("user_id", userId)
+    .order("date", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  return data || [];
+}
   window.AppSupabase.database = {
     getProfile,
     createProfile,
@@ -340,7 +365,8 @@ async function replaceCheckins(userId, checkins) {
     getJourney,
     saveJourney,
     getCheckins,
-    replaceCheckins
+    replaceCheckins,
+    getSmokedDays
   };
 
   console.info("Banco de dados Supabase inicializado.");

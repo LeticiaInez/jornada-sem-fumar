@@ -52,6 +52,55 @@
     }
 
     /**
+ * Cria uma conta com e-mail e senha e envia os dados básicos
+ * do perfil como metadados do usuário.
+ *
+ * O trigger do banco poderá usar esses metadados para preencher
+ * automaticamente a tabela profiles.
+ */
+async function register({
+    name,
+    username,
+    email,
+    password
+}) {
+    const normalizedName = String(name ?? "").trim();
+
+    const normalizedUsername = String(username ?? "")
+        .trim()
+        .toLowerCase();
+
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!normalizedName) {
+        throw new Error("Informe o nome.");
+    }
+
+    if (!normalizedUsername) {
+        throw new Error("Informe o nome de usuário.");
+    }
+
+    validateCredentials(normalizedEmail, password);
+
+    const { data, error } = await client.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+            data: {
+                name: normalizedName,
+                username: normalizedUsername
+            }
+        }
+    });
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}
+
+    /**
      * Faz login usando e-mail e senha.
      */
     async function signIn(email, password) {
@@ -175,12 +224,13 @@
 
     window.AppSupabase.auth = {
         signUp,
+        register,
         signIn,
         signOut,
         getSession,
         getCurrentUser,
         onAuthStateChange
-    };
+};
 
     console.info("Autenticação Supabase inicializada.");
 })();

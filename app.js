@@ -369,19 +369,6 @@ async function hashPassword(pw) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function getAccounts() {
-  try {
-    // Alteração: window.storage.get('accounts-directory', false) -> storageGet('accounts-directory')
-    const raw = storageGet('accounts-directory');
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) { return []; }
-}
-
-async function saveAccounts(list) {
-  // Alteração: window.storage.set('accounts-directory', ..., false) -> storageSet('accounts-directory', ...)
-  try { storageSet('accounts-directory', JSON.stringify(list)); } catch (e) {}
-}
-
 function switchAuthMode(mode) {
   authMode = mode;
   render();

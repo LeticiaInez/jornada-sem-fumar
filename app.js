@@ -560,11 +560,28 @@ async function handleLoginSubmit() {
 }
 
 async function handleLogout() {
+  try {
+    await AppSupabase.auth.signOut();
+  } catch (error) {
+    console.error(
+      'Erro ao encerrar sessão no Supabase:',
+      error
+    );
+  }
+
   currentProfile = null;
   state = null;
   authMode = 'entrar';
-  // Alteração: window.storage.delete('current-profile', false) -> storageRemove('current-profile')
-  try { storageRemove('current-profile'); } catch (e) {}
+
+  try {
+    storageRemove('current-profile');
+  } catch (error) {
+    console.error(
+      'Erro ao remover perfil local:',
+      error
+    );
+  }
+
   render();
 }
 
